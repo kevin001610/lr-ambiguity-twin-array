@@ -92,6 +92,10 @@ table.t th{font-weight:500;color:var(--ink2);font-size:13px}
 .refs a{color:var(--accent)}
 footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
 ul.k{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-width:44em}
+#plSvg{display:block;width:100%;height:auto;aspect-ratio:380/320;overflow:hidden}
+#pfDG,#pfRR{display:block;width:100%;height:auto;aspect-ratio:400/230;overflow:hidden}
+.grid2>*{min-width:0}
+@media (max-width:640px){.grid2{align-items:start}#plSvg{max-width:420px;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -171,7 +175,7 @@ ul.k{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-w
       <div class="seg" id="plM" role="group" aria-label="方法"><button aria-pressed="true" data-v="S">SoN</button><button aria-pressed="false" data-v="D">2-DDB（對照）</button></div>
     </div>
     <div class="grid2">
-      <svg id="plSvg" viewBox="0 0 320 320" role="img" aria-label="俯視極座標圖：兩個波束的場型與目標位置"></svg>
+      <svg id="plSvg" viewBox="-30 0 380 320" preserveAspectRatio="xMidYMid meet" width="380" height="320" role="img" aria-label="俯視極座標圖：兩個波束的場型與目標位置"></svg>
       <div style="display:flex;flex-direction:column;gap:10px">
         <div class="legend"><span><i class="sw" style="border-color:var(--s-c)"></i>右波束（導向 φ）</span><span><i class="sw dash" style="border-color:var(--s-fb)"></i>左波束（導向 360°−φ）</span></div>
         <div class="barrow"><span style="min-width:7.5em">右波束 |z|²</span><div class="bar"><i id="plBz" style="background:var(--s-c)"></i></div><span id="plTz">–</span></div>
@@ -204,8 +208,8 @@ ul.k{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-w
     </div>
     <div class="legend"><span><i class="sw" style="border-color:var(--s-c)"></i>心形法（SoN／NCB）</span><span><i class="sw dash" style="border-color:var(--s-f)"></i>2-DDB</span></div>
     <div class="two">
-      <svg id="pfDG" viewBox="0 0 400 230" role="img" aria-label="DG 對間距 d 的曲線"></svg>
-      <svg id="pfRR" viewBox="0 0 400 230" role="img" aria-label="RR 對間距 d 的曲線"></svg>
+      <svg id="pfDG" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="DG 對間距 d 的曲線"></svg>
+      <svg id="pfRR" viewBox="0 0 400 230" width="400" height="230" role="img" aria-label="RR 對間距 d 的曲線"></svg>
     </div>
     <div class="tiles">
       <div class="tile"><div class="k">ε</div><div class="v" id="pfE">–</div><div class="s">ωd sinφ / c</div></div>
@@ -268,7 +272,8 @@ function draw(){
  const path=(f,col,dash)=>{let s='';for(let k=0;k<=720;k++){const t=k/720*2*Math.PI,p=P(t,rad(f(t)));s+=(k?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}return `<path d="${s}" fill="none" style="stroke:${col}" stroke-width="2" ${dash?'stroke-dasharray="6 4"':''}/>`;};
  g+=path(fR,'var(--s-c)',false)+path(fL,'var(--s-fb)',true);
  const tp=P(thT,R+2),mp=P(side==='R'?2*Math.PI-ph:ph,R+2);
- g+=`<circle cx="${tp[0]}" cy="${tp[1]}" r="8" style="fill:var(--s-4)"/><text class="b" x="${tp[0]+(side==='R'?10:-40)}" y="${tp[1]+4}">目標</text><circle cx="${mp[0]}" cy="${mp[1]}" r="7" fill="none" style="stroke:var(--s-4)" stroke-dasharray="3 3"/><text x="${mp[0]+(side==='R'?-36:10)}" y="${mp[1]+4}">鏡像</text>`;
+ const tR=tp[0]>=cx,mR=mp[0]>=cx;
+ g+=`<circle cx="${tp[0]}" cy="${tp[1]}" r="8" style="fill:var(--s-4)"/><text class="b" x="${tp[0]+(tR?11:-11)}" y="${tp[1]+4}" text-anchor="${tR?'start':'end'}">目標</text><circle cx="${mp[0]}" cy="${mp[1]}" r="7" fill="none" style="stroke:var(--s-4)" stroke-dasharray="3 3"/><text x="${mp[0]+(mR?10:-10)}" y="${mp[1]+4}" text-anchor="${mR?'start':'end'}">鏡像</text>`;
  svg.innerHTML=g;
  const z=fR(thT)**2,zc=fL(thT)**2,dB=v=>10*Math.log10(Math.max(v,1e-30)),bw=v=>Math.max(0,Math.min(100,(dB(v)+40)/40*100));
  document.getElementById('plBz').style.width=bw(z)+'%';document.getElementById('plBc').style.width=bw(zc)+'%';
