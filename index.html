@@ -108,9 +108,9 @@ ul.k{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-w
 </header>
 
 <section>
-  <p class="lead">一條全向感測器組成的拖曳線陣列，分不出目標在左舷還是右舷。這篇論文用兩條間距極小（d ≪ λ/2）的平行線陣列解決這個問題，比較三種合成權重：作者提出的 SoN、文獻常用的 NCB，以及傳統的 2-DDB，並在相關雜訊下推導拒斥比（RR）與偵測增益（DG）。這一頁依論文的推導順序整理，附三個互動圖，最後附上課堂報告的投影片。</p>
+  <p class="lead">一條全向感測器組成的拖曳線陣列，分不出目標在左舷還是右舷。這篇論文用兩條間距極小（d ≪ λ/2）的平行線陣列解決這個問題，比較三種合成權重：作者提出的 SoN、文獻常用的 NCB，以及傳統的 2-DDB，並在相關雜訊下推導拒斥比（RR）與偵測增益（DG）。這一頁依論文的推導順序整理，附三個互動圖。</p>
   <nav class="toc" aria-label="章節">
-    <a href="#s1">1 問題</a><a href="#s2">2 雙陣列</a><a href="#s3">3 式 (11)</a><a href="#s4">4 三種權重</a><a href="#s5">5 SoN 怎麼判左右</a><a href="#s6">6 RR 與 DG</a><a href="#s7">7 海上試驗</a><a href="#s8">8 報告簡報</a>
+    <a href="#s1">1 問題</a><a href="#s2">2 雙陣列</a><a href="#s3">3 式 (11)</a><a href="#s4">4 三種權重</a><a href="#s5">5 SoN 怎麼判左右</a><a href="#s6">6 RR 與 DG</a><a href="#s7">7 海上試驗</a>
   </nav>
 </section>
 
@@ -236,21 +236,6 @@ ul.k{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-w
     <div class="tile"><div class="k">2-DDB 的 RR</div><div class="v">&lt; 0.1 dB</div><div class="s">兩個頻率皆然</div></div>
   </div>
   <p class="note">SoN 與 NCB 的實測 RR 相同。方位低於 40° 或高於 140° 時，距離較遠加上心形損失，量測結果不準。</p>
-</section>
-
-<section id="s8" class="part">
-  <div class="step">08 · 報告簡報</div>
-  <h2>期末報告投影片</h2>
-  <p>課堂報告使用的投影片（公開版）。含論文原始圖片的 15 頁（Fig. 1–11、18–21）因版權不在此公開，請參閱論文原文。</p>
-  <div class="panel" id="sl">
-    <div class="controls">
-      <div class="seg" role="group" aria-label="切換投影片"><button id="slPrev" aria-pressed="false">‹ 上一頁</button><button id="slNext" aria-pressed="false">下一頁 ›</button></div>
-      <div class="ctl"><input type="range" id="slR" min="1" max="24" step="1" value="1" aria-label="投影片頁碼"><output id="slO">1 / 24</output></div>
-      <a class="seg" href="slides/LR_ambiguity_report_slides.pdf" download style="padding:5px 13px;color:var(--ink2);text-decoration:none;font-size:14px">下載 PDF</a>
-    </div>
-    <img id="slImg" src="slides/01.jpg" alt="期末報告投影片第 1 頁" style="width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff" loading="lazy">
-    <p class="cap">可用鍵盤左右鍵翻頁（游標在投影片區時）。</p>
-  </div>
 </section>
 
 <section class="refs">
@@ -381,18 +366,7 @@ function draw(){
  const r=rrD(d);document.getElementById('pfRRd').textContent=r>99?'∞':r.toFixed(2)+' dB';}
 rp.addEventListener('input',draw);rd.addEventListener('input',draw);draw();
 }
-/* ---------- 08 slides ---------- */
-{
-const N=24,img=document.getElementById('slImg'),r=document.getElementById('slR'),o=document.getElementById('slO');
-const pad=n=>String(n).padStart(2,'0');
-function go(n){n=Math.max(1,Math.min(N,n));r.value=n;o.textContent=n+' / '+N;img.src='slides/'+pad(n)+'.jpg';img.alt='期末報告投影片第 '+n+' 頁';
- const pre=new Image();if(n<N)pre.src='slides/'+pad(n+1)+'.jpg';}
-document.getElementById('slPrev').addEventListener('click',()=>go(+r.value-1));
-document.getElementById('slNext').addEventListener('click',()=>go(+r.value+1));
-r.addEventListener('input',()=>go(+r.value));
-const box=document.getElementById('sl');box.tabIndex=0;
-box.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){go(+r.value+1);e.preventDefault();}if(e.key==='ArrowLeft'){go(+r.value-1);e.preventDefault();}});
-}
+
 })();
 </script>
 </body>
