@@ -40,9 +40,6 @@ p{margin:0;max-width:42em}
 section{display:flex;flex-direction:column;gap:18px;min-width:0;scroll-margin-top:16px}
 .step{font-family:var(--mono);font-size:12.5px;color:var(--accent);letter-spacing:.06em}
 .part{border-top:2px solid var(--ink);padding-top:14px}
-.mine{border-top:2px dashed var(--s-3);padding-top:14px}
-.mine .step{color:var(--s-3)}
-.badge{display:inline-block;font-family:var(--body);font-size:12.5px;color:var(--s-3);border:1px solid var(--s-3);border-radius:999px;padding:0 10px;margin-left:8px;vertical-align:middle;font-weight:500}
 .note{font-size:14px;color:var(--ink2);border-left:3px solid var(--line);padding-left:14px;max-width:46em}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .cap{font-size:14px;color:var(--ink2);max-width:46em}
@@ -111,9 +108,9 @@ ul.k{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-w
 </header>
 
 <section>
-  <p class="lead">一條全向感測器組成的拖曳線陣列，分不出目標在左舷還是右舷。這篇論文用兩條間距極小（d ≪ λ/2）的平行線陣列解決這個問題，比較三種合成權重：作者提出的 SoN、文獻常用的 NCB，以及傳統的 2-DDB，並在相關雜訊下推導拒斥比（RR）與偵測增益（DG）。這一頁依論文的推導順序整理，附三個互動圖；最後一節是本報告自己的觀點，和論文內容分開標示。</p>
+  <p class="lead">一條全向感測器組成的拖曳線陣列，分不出目標在左舷還是右舷。這篇論文用兩條間距極小（d ≪ λ/2）的平行線陣列解決這個問題，比較三種合成權重：作者提出的 SoN、文獻常用的 NCB，以及傳統的 2-DDB，並在相關雜訊下推導拒斥比（RR）與偵測增益（DG）。這一頁依論文的推導順序整理，附三個互動圖，最後附上課堂報告的投影片。</p>
   <nav class="toc" aria-label="章節">
-    <a href="#s1">1 問題</a><a href="#s2">2 雙陣列</a><a href="#s3">3 式 (11)</a><a href="#s4">4 三種權重</a><a href="#s5">5 SoN 怎麼判左右</a><a href="#s6">6 RR 與 DG</a><a href="#s7">7 海上試驗</a><a href="#s8">8 本報告觀點</a>
+    <a href="#s1">1 問題</a><a href="#s2">2 雙陣列</a><a href="#s3">3 式 (11)</a><a href="#s4">4 三種權重</a><a href="#s5">5 SoN 怎麼判左右</a><a href="#s6">6 RR 與 DG</a><a href="#s7">7 海上試驗</a><a href="#s8">8 報告簡報</a>
   </nav>
 </section>
 
@@ -244,23 +241,18 @@ ul.k{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-w
   <p class="note">SoN 與 NCB 的實測 RR 相同。方位低於 40° 或高於 140° 時，距離較遠加上心形損失，量測結果不準。</p>
 </section>
 
-<section id="s8" class="mine">
-  <div class="step">08 · 本報告觀點</div>
-  <h2>本報告的觀察<span class="badge">非論文內容</span></h2>
-  <p>以下是本報告自己的推導與檢查，論文中沒有這些內容。</p>
-  <div class="two">
-    <div class="brief"><h3>SoN 與 NCB 其實是同一個波束成形器</h3>
-      <p>兩個通道只有 2 個複數自由度，零點條件 \(\mathbf w^H\mathbf a_{\phi_c}=0\) 用掉一個，權重方向就唯一確定為 \(\mathbf w\propto[e^{-i\varepsilon},-1]^T\)。SoN 的約束 \(|z|^2=0\) 等價於 \(z=0\)，而且解出的 \(w\) 是實數，所以 \(\mathbf w_{SoN}=\kappa\,\mathbf w_{NCB}\)。RR 和 DG 對比例常數不變，因此兩者在任何 α、β 下性能相同。論文說 SoN 的零點較深，依據的 Fig. 5 數值在 70–130 dB，是數值計算的下限；有雜訊的模擬與海試結果都顯示兩者相同。</p>
+<section id="s8" class="part">
+  <div class="step">08 · 報告簡報</div>
+  <h2>期末報告投影片</h2>
+  <p>課堂報告使用的投影片（公開版）。含論文原始圖片的 15 頁（Fig. 1–11、18–21）因版權不在此公開，請參閱論文原文。</p>
+  <div class="panel" id="sl">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="切換投影片"><button id="slPrev" aria-pressed="false">‹ 上一頁</button><button id="slNext" aria-pressed="false">下一頁 ›</button></div>
+      <div class="ctl"><input type="range" id="slR" min="1" max="24" step="1" value="1" aria-label="投影片頁碼"><output id="slO">1 / 24</output></div>
+      <a class="seg" href="slides/LR_ambiguity_report_slides.pdf" download style="padding:5px 13px;color:var(--ink2);text-decoration:none;font-size:14px">下載 PDF</a>
     </div>
-    <div class="brief"><h3>雙波束 = zero-forcing，2-DDB = 匹配濾波</h3>
-      <p>把兩個波束的權重排成 \(\mathbf W\)。心形法滿足 \(\mathbf W^H\mathbf A_T=\mathbf I\)，即 \(\mathbf W^H=\mathbf A_T^{-1}\)：ε 小時 \(\mathbf A_T\) 接近奇異，\(1/\sin\varepsilon\) 放大雜訊，正是 \(\sin^2\varepsilon\) 的 DG 損失。2-DDB 的 \(\mathbf W\propto\mathbf A_T\)，非對角元素大小為 \(|\cos\varepsilon|\)，也就是鏡像側的洩漏，得到 \(RR=1/|\cos\varepsilon|\)。論文的 RR／DG 取捨就是 ZF 與 MF 的經典取捨。</p>
-    </div>
-    <div class="brief"><h3>Fig. 4(b) 與式 (17)、(19) 不一致</h3>
-      <p>Fig. 4(b) 的設定是 φ = 90°、d = λ/4，此時 ε = 90°，\(\mathbf a_T=[1,-i]^T\)，而 \(\mathbf w_{NCB}\propto[-i,-1]^T=-i\,[1,-i]^T\)，三種方法的權重只差比例常數，場型理論上完全相同。論文圖中 2-DDB 的旁瓣卻明顯較低，可能用了不同的正規化或實作，論文沒有說明。</p>
-    </div>
-    <div class="brief"><h3>附錄式 (34) 的正負號</h3>
-      <p>由 \(z_c=u-w_o v\) 代入，\(w_o\) 項應為減號，才會和式 (32)、(35) 的形式一致；論文印成加號。</p>
-    </div>
+    <img id="slImg" src="slides/01.jpg" alt="期末報告投影片第 1 頁" style="width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff" loading="lazy">
+    <p class="cap">可用鍵盤左右鍵翻頁（游標在投影片區時）。</p>
   </div>
 </section>
 
@@ -272,7 +264,7 @@ ul.k{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-w
   </ol>
 </section>
 
-<footer>互動圖皆依論文的式子以 JavaScript 即時計算（式 (2)、(11)、(14)–(19)、(26)–(27)、(30)–(37)），未使用論文的原始圖片。第 8 節為本報告觀點，非論文內容。</footer>
+<footer>互動圖皆依論文的式子以 JavaScript 即時計算（式 (2)、(11)、(14)–(19)、(26)–(27)、(30)–(37)），未使用論文的原始圖片。</footer>
 </div>
 
 <script>
@@ -376,6 +368,18 @@ function draw(){
  document.getElementById('pfDGd').textContent=dgD().toFixed(1)+' dB';
  const r=rrD(d);document.getElementById('pfRRd').textContent=r>99?'∞':r.toFixed(2)+' dB';}
 rp.addEventListener('input',draw);rd.addEventListener('input',draw);draw();
+}
+/* ---------- 08 slides ---------- */
+{
+const N=24,img=document.getElementById('slImg'),r=document.getElementById('slR'),o=document.getElementById('slO');
+const pad=n=>String(n).padStart(2,'0');
+function go(n){n=Math.max(1,Math.min(N,n));r.value=n;o.textContent=n+' / '+N;img.src='slides/'+pad(n)+'.jpg';img.alt='期末報告投影片第 '+n+' 頁';
+ const pre=new Image();if(n<N)pre.src='slides/'+pad(n+1)+'.jpg';}
+document.getElementById('slPrev').addEventListener('click',()=>go(+r.value-1));
+document.getElementById('slNext').addEventListener('click',()=>go(+r.value+1));
+r.addEventListener('input',()=>go(+r.value));
+const box=document.getElementById('sl');box.tabIndex=0;
+box.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){go(+r.value+1);e.preventDefault();}if(e.key==='ArrowLeft'){go(+r.value-1);e.preventDefault();}});
 }
 })();
 </script>
