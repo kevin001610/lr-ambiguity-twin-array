@@ -135,19 +135,16 @@ ul.k{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-w
   <h2>兩級波束成形：先沿軸、再跨陣列</h2>
   <p>兩條陣列先各自用同一組 \(\mathbf w_{ULA}\) 做傳統波束成形，得到 \(\mathbf y=[y_b,\,y_c]^T\)，再用 2×1 的權重 \(\mathbf w_T\) 合成：</p>
   $$z=\mathbf w_T^H\mathbf A_T\,\boldsymbol\xi\,g_{ULA}+n_T,\qquad \mathbf A_T=\begin{bmatrix}1&1\\e^{-i\varepsilon}&e^{i\varepsilon}\end{bmatrix}$$
-  <p>\(g_{ULA}\) 是單條陣列波束成形後的訊號項，左右兩側相同；\(\boldsymbol\xi=[1,0]^T\) 表示目標在右、\([0,1]^T\) 表示在左。把 2L 個感測器排成 2×L 的矩陣，右乘 \(\mathbf w_{ULA}^*\) 會把每一列壓成一個數，再左乘 \(\mathbf w_T^H\) 把兩列壓成一個數。下圖用 L = 3、d = λ/4（讓 ε 看得清楚）示範每一步。</p>
+  <p>\(g_{ULA}\) 是單條陣列波束成形後的訊號項，左右兩側相同；\(\boldsymbol\xi=[1,0]^T\) 表示目標在右、\([0,1]^T\) 表示在左。下圖把每個感測器收到的訊號直接畫成波形：相位差就是波形在時間軸上的平移。訊號由左往右經過兩級合成：先把同一條陣列的 L 路對齊相加，得到 \(y_b\)、\(y_c\)；再用 \(\mathbf w_T\) 把這兩路合成 \(z\)。</p>
 
   <div class="panel" id="st">
     <div class="controls">
-      <div class="seg" id="stStep" role="group" aria-label="步驟"><button aria-pressed="true" data-v="1">1 接收矩陣 X</button><button aria-pressed="false" data-v="2">2 沿軸合成</button><button aria-pressed="false" data-v="3">3 跨陣列合成</button></div>
-      <div class="seg" id="stSide" role="group" aria-label="目標位置"><button aria-pressed="true" data-v="R">目標在右舷 60°</button><button aria-pressed="false" data-v="L">在左舷 300°</button></div>
-      <div class="seg" id="stW" role="group" aria-label="權重"><button aria-pressed="true" data-v="S">SoN</button><button aria-pressed="false" data-v="D">2-DDB</button></div>
+      <div class="seg" id="stSide" role="group" aria-label="目標位置"><button aria-pressed="true" data-v="R">目標在右舷 60°</button><button aria-pressed="false" data-v="L">目標在左舷 300°</button></div>
+      <div class="seg" id="stW" role="group" aria-label="合成權重"><button aria-pressed="true" data-v="S">SoN</button><button aria-pressed="false" data-v="D">2-DDB</button></div>
+      <div class="seg" id="stD" role="group" aria-label="陣列間距"><button aria-pressed="true" data-v="4">d = λ/4（放大看）</button><button aria-pressed="false" data-v="30">d = λ/30（論文）</button></div>
     </div>
-    <div class="grid2">
-      <svg id="stSvg" viewBox="0 0 400 250" role="img" aria-label="2 乘 3 相量矩陣與合成結果"></svg>
-      <div id="stTxt" class="mono"></div>
-    </div>
-    <p class="cap">每格的箭頭是該感測器收到的相位。同一行（同一個 l）的兩格只差 \(e^{\mp i\varepsilon}\)；同一列每往右一格多轉 \(\pi\cos\phi\)。左右兩側只有 c 列整列的轉向不同。</p>
+    <div class="scroll"><svg id="stSvg" viewBox="0 0 860 330" style="min-width:640px;width:100%" role="img" aria-label="兩級波束成形的波形：各感測器波形、沿軸合成後的 y_b 與 y_c、跨陣列合成後的 z"></svg></div>
+    <div class="decision"><div class="v" id="stDec">–</div><div class="s" id="stNote">–</div></div>
   </div>
 </section>
 
@@ -275,37 +272,52 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 function seg(id,cb){const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v);});return()=>el.querySelector('[aria-pressed="true"]').dataset.v;}
 function sonW(mu,cn){const w=-Math.sin(0.5*mu*(1+cn))/(Math.sin(0.5*mu*(1-cn))+1e-9);return [add(C(1,0),sc(ex(-mu),-w)),add(sc(ex(-mu),-1),C(w,0))];}
 
-/* ---------- 03 stepper ---------- */
+/* ---------- 03 waveform chain ---------- */
 {
-let step=1,side='R',wt='S';
-const L=3,phi=Math.PI/3,mu=2*Math.PI*0.25,eps=mu*Math.sin(phi),psi=Math.PI*Math.cos(phi);
-const aU=[0,1,2].map(l=>ex(-l*psi));
-const svg=document.getElementById('stSvg'),txt=document.getElementById('stTxt');
-function arrow(cx,cy,c,col,R,op){const a=ang(c),m=Math.min(ab(c),1.2),x=cx+R*m*Math.cos(a),y=cy-R*m*Math.sin(a);
- return `<g opacity="${op}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" style="stroke:var(--line)" stroke-width="1"/>`+(m>1e-6?`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" style="stroke:${col}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" style="fill:${col}"/>`:`<text x="${cx-4}" y="${cy+4}">0</text>`)+'</g>';}
+let side='R',wt='S',dn=4;
+const L=4,phi=Math.PI/3,psi=Math.PI*Math.cos(phi);
+const svg=document.getElementById('stSvg');
+const wave=(x0,y0,w,h,c,col,amp,opt={})=>{let p='';const A=h/2/amp;for(let k=0;k<=120;k++){const t=k/120*2,v=c.r*Math.cos(2*Math.PI*t)-c.i*Math.sin(2*Math.PI*t);p+=(k?'L':'M')+(x0+t/2*w).toFixed(1)+' '+(y0-v*A).toFixed(1);}
+ return `<path d="${p}" fill="none" style="stroke:${col}" stroke-width="${opt.w||2}" ${opt.dash?'stroke-dasharray="5 4"':''} ${opt.op?`opacity="${opt.op}"`:''}/>`;};
+const box=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" style="stroke:var(--line)"/><line x1="${x}" y1="${y+h/2}" x2="${x+w}" y2="${y+h/2}" style="stroke:var(--line)" stroke-dasharray="2 3"/>`;
+const arrow=(x1,x2,y,t1,t2)=>`<line x1="${x1}" y1="${y}" x2="${x2-6}" y2="${y}" style="stroke:var(--muted)" stroke-width="1.5"/><path d="M${x2} ${y} l-8 -5 v10 z" style="fill:var(--muted)"/><text class="m" x="${(x1+x2)/2}" y="${y-22}" text-anchor="middle">${t1}</text><text class="m" x="${(x1+x2)/2}" y="${y-9}" text-anchor="middle">${t2}</text>`;
 function draw(){
- const sg=side==='R'?-1:1,cf=ex(sg*eps);
- const xb=aU.slice(),xc=aU.map(v=>mul(v,cf)),w=aU.map(v=>sc(v,1/L));
- const yb=xb.reduce((s,v,l)=>add(s,mul(cj(w[l]),v)),C(0,0)),yc=xc.reduce((s,v,l)=>add(s,mul(cj(w[l]),v)),C(0,0));
+ const mu=2*Math.PI/dn,eps=mu*Math.sin(phi),sg=side==='R'?-1:1;
+ const xb=[...Array(L)].map((_,l)=>ex(-l*psi)),xc=xb.map(v=>mul(v,ex(sg*eps)));
+ const yb=xb.reduce((s,v,l)=>add(s,sc(mul(ex(l*psi),v),1/L)),C(0,0)),yc=xc.reduce((s,v,l)=>add(s,sc(mul(ex(l*psi),v),1/L)),C(0,0));
  let wh;
  if(wt==='S'){const cs=sonW(mu,-Math.sin(phi));const n=add(cs[0],mul(cs[1],ex(-eps)));const k=C(n.r/ab(n)**2,-n.i/ab(n)**2);wh=[mul(cs[0],k),mul(cs[1],k)];}
  else wh=[C(0.5,0),sc(ex(eps),0.5)];
- const z=add(mul(wh[0],yb),mul(wh[1],yc));
- const P='var(--s-f)',T='var(--s-c)',O='var(--s-fb)';
- const xs=[60,130,200],yr=[60,150],op1=step===1?1:0.35;
- let g=`<text class="m" x="44" y="18">l = 1</text><text class="m" x="114" y="18">l = 2</text><text class="m" x="184" y="18">l = 3</text><text class="b" x="4" y="64">b</text><text class="b" x="4" y="154">c</text>`;
- xb.forEach((v,l)=>g+=arrow(xs[l],yr[0],v,P,24,op1));xc.forEach((v,l)=>g+=arrow(xs[l],yr[1],v,T,24,op1));
- g+=`<text x="30" y="210" opacity="${op1}">同一行：只差 e^(${sg<0?'−':'+'}iε)，ε = ${Math.round(eps*180/Math.PI)}°</text><text x="30" y="228" opacity="${op1}">同一列：每格多轉 π cos φ = ${Math.round(psi*180/Math.PI)}°</text>`;
- if(step>=2){const op2=step===2?1:0.35;g+=`<line x1="232" y1="${yr[0]}" x2="262" y2="${yr[0]}" style="stroke:var(--muted)"/><line x1="232" y1="${yr[1]}" x2="262" y2="${yr[1]}" style="stroke:var(--muted)"/>`+arrow(290,yr[0],yb,P,24,op2)+arrow(290,yr[1],yc,T,24,op2)+`<text class="b" x="282" y="${yr[0]-30}" opacity="${op2}">y_b</text><text class="b" x="282" y="${yr[1]-30}" opacity="${op2}">y_c</text>`;}
- if(step>=3){g+=`<line x1="318" y1="${yr[0]}" x2="345" y2="105" style="stroke:var(--muted)"/><line x1="318" y1="${yr[1]}" x2="345" y2="105" style="stroke:var(--muted)"/>`+arrow(370,105,z,O,24,1)+`<text class="b" x="364" y="70">z</text><text x="336" y="150">|z| = ${ab(z).toFixed(2)}</text>`;}
+ const tb=mul(wh[0],yb),tc=mul(wh[1],yc),z=add(tb,tc);
+ const B='var(--s-f)',T='var(--s-c)',O='var(--s-fb)';
+ let g='';
+ g+=`<text class="b" x="14" y="20">① 每個感測器收到的波形</text>`;
+ for(let l=0;l<L;l++){const x=40+l*74;g+=`<text class="m" x="${x+31}" y="44" text-anchor="middle">l = ${l+1}</text>`+box(x,52,62,62)+wave(x,83,62,62,xb[l],B,1.25,{w:1.6})+box(x,132,62,62)+wave(x,163,62,62,xc[l],T,1.25,{w:1.6});}
+ g+=`<text class="b" x="14" y="88">b</text><text class="b" x="14" y="168">c</text>`;
+ g+=`<text x="40" y="216">同一列：每往右一顆，波形多平移 π cos φ = ${Math.round(psi*180/Math.PI)}°</text>`;
+ g+=`<text x="40" y="234">同一行：c 比 b ${sg<0?'晚':'早'} ε = ${(eps*180/Math.PI).toFixed(1)}°</text>`;
+ g+=arrow(334,392,123,'× w_ULA*','沿軸相加');
+ g+=`<text class="b" x="398" y="20">② 沿軸合成：y_b、y_c</text>`+box(398,52,190,142)+wave(398,123,190,142,yb,B,1.25,{w:2.5})+wave(398,123,190,142,yc,T,1.25,{w:2.5,dash:1});
+ g+=`<text x="398" y="216"><tspan style="fill:var(--s-f)">━ y_b</tspan>　<tspan style="fill:var(--s-c)">┅ y_c</tspan>　振幅相同</text>`;
+ g+=`<text x="398" y="234">只差 ε 的平移：右舷 c 晚、左舷 c 早</text>`;
+ g+=arrow(596,646,123,'w_Tᴴ','跨陣列');
+ const amp=Math.max(1.25,ab(tb)*1.1,ab(tc)*1.1,ab(z)*1.1);
+ g+=`<text class="b" x="652" y="20">③ 合成輸出 z</text>`+box(652,52,196,142)+wave(652,123,196,142,tb,B,amp,{w:1.4,op:0.7})+wave(652,123,196,142,tc,T,amp,{w:1.4,dash:1,op:0.7})+wave(652,123,196,142,z,O,amp,{w:3});
+ g+=`<text x="652" y="216"><tspan style="fill:var(--s-fb)">━ z</tspan> = <tspan style="fill:var(--s-f)">加權 y_b</tspan> + <tspan style="fill:var(--s-c)">加權 y_c</tspan></text>`;
+ g+=`<text class="b" x="652" y="236" style="font-size:15px">|z| = ${ab(z)<5e-4?'0':ab(z).toFixed(2)}</text>`;
+ g+=`<line x1="14" y1="256" x2="846" y2="256" style="stroke:var(--line)"/>`;
+ g+=`<text class="m" x="40" y="280">X = a_T a_ULAᵀ s（2×L）</text><text class="m" x="40" y="298">列＝陣列 b、c；行＝感測器 l</text>`;
+ g+=`<text class="m" x="398" y="280">y = A_T ξ g_ULA（2×1）</text><text class="m" x="398" y="298">g_ULA 左右相同，差別只剩 e^(∓iε)</text>`;
+ g+=`<text class="m" x="652" y="280">z = w_Tᴴ A_T ξ g_ULA</text><text class="m" x="652" y="298">即式 (11) 的訊號項</text>`;
  svg.innerHTML=g;
- const row=a=>'<tr>'+a.map(v=>`<td>${fmt(v)}</td>`).join('')+'</tr>';
- let h='';
- if(step===1)h=`<div class="cap">接收矩陣：列＝陣列，行＝感測器 l</div><div style="display:flex;align-items:center;gap:8px;margin:6px 0">X =<table class="mx">${row(xb)}${row(xc)}</table></div><div class="cap">它是一個外積（秩 1）：</div>X = a_T · a_ULAᵀ · s<br>a_T = [1, ${fmt(cf)}]ᵀ<br>a_ULAᵀ = [${aU.map(fmt).join(', ')}]`;
- if(step===2)h=`<div class="cap">每一列和 w_ULA* 做內積（沿軸對齊後相加）</div>w_ULA = a_ULA / L<br>y = X · w_ULA* = [${fmt(yb)}, ${fmt(yc)}]ᵀ<br><br><div class="cap">= A_T ξ g_ULA，g_ULA = ${fmt(yb)}：左右兩側相同，差別只剩 y_c 的相位</div>`;
- if(step===3)h=`<div class="cap">用 w_T 把兩個數合成一個</div>w_Tᴴ = [${fmt(wh[0])}, ${fmt(wh[1])}]<br>z = w_Tᴴ · y = ${fmt(z)}<br><br><div class="cap">${wt==='S'?(side==='R'?'右舷：導向方向增益 = 1':'左舷：落在零點，z = 0'):(side==='R'?'右舷：增益 = 1':'左舷：|z| = |cos ε| = '+Math.abs(Math.cos(eps)).toFixed(2)+'，沒有零點')}<br>w_Tᴴ 已正規化為導向方向增益 1</div>`;
- txt.innerHTML=h;}
-seg('stStep',v=>{step=+v;draw();});seg('stSide',v=>{side=v;draw();});seg('stW',v=>{wt=v;draw();});draw();
+ const big=Math.max(ab(wh[0]),ab(wh[1]));
+ let dec,note;
+ if(wt==='S'){dec=side==='R'?'右舷：兩路加權後同相相加，|z| = 1':'左舷：兩路加權後大小相等、正好反相，互相抵消，|z| = 0';
+  note=`SoN 的權重 |w| 最大 ${big.toFixed(2)}`+(dn===30?'：d 很小時兩路幾乎一樣，只能靠放大後相減，這就是 sin²ε 的 DG 損失':'');}
+ else{dec=side==='R'?'右舷：兩路對齊後相加，|z| = 1':`左舷：兩路仍差 2ε，相加後 |z| = |cos ε| = ${Math.abs(Math.cos(eps)).toFixed(2)}，沒有被消掉`;
+  note=dn===30?'d = λ/30 時 ε 很小，左右兩側的 |z| 幾乎一樣，分不出左右':'d 夠大時 2-DDB 也能壓低鏡像，但 ε = 90° 才會完全抵消';}
+ document.getElementById('stDec').textContent=dec;document.getElementById('stNote').textContent=note;}
+seg('stSide',v=>{side=v;draw();});seg('stW',v=>{wt=v;draw();});seg('stD',v=>{dn=+v;draw();});draw();
 }
 
 /* ---------- 05 polar ---------- */
